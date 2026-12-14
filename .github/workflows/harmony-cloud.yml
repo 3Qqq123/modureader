@@ -96,7 +96,7 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
       - name: Install verified Huawei command-line tools on runner only
         if: github.event_name == 'push' || inputs.build_hap
         shell: bash

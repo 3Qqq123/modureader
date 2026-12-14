@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:modu_reader/config/reader_features.dart';
 import 'package:flutter/services.dart';
 
 enum ReaderAction {
@@ -12,6 +13,9 @@ enum ReaderAction {
   const ReaderAction(this.zh, this.en, this.nativeCode);
   final String zh, en;
   final int nativeCode;
+
+  bool get supported => ReaderFeatures.narration ||
+      !const {playPause, previousPassage, nextPassage}.contains(this);
 }
 
 // The same names are used by Flutter, DOM KeyboardEvent and Android key codes.
@@ -153,7 +157,8 @@ class ReaderShortcuts {
         if (ctrlBrackets) '1:[': ReaderAction.previous.name,
         if (ctrlBrackets) '1:]': ReaderAction.next.name,
         for (final entry in bindings.entries)
-          for (final key in entry.value) key.id: entry.key.name,
+          if (entry.key.supported)
+            for (final key in entry.value) key.id: entry.key.name,
       };
   List<Map<String, int>> nativeBindings({bool ctrlBrackets = false}) => [
         for (final entry in actions(ctrlBrackets: ctrlBrackets).entries)

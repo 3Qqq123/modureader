@@ -1,3 +1,4 @@
+import 'package:modu_reader/config/reader_features.dart';
 import 'package:modu_reader/page/settings_page/private_library_page.dart';
 import 'package:modu_reader/utils/app_motion.dart';
 import 'package:modu_reader/config/shared_preference_provider.dart';
@@ -838,7 +839,7 @@ class _BookDetailState extends ConsumerState<BookDetail> {
                   const Divider(),
                   SizedBox(
                     // height: 200,
-                    child: buildReadingDetail(),
+                    child: ReaderFeatures.statistics ? buildReadingDetail() : const SizedBox.shrink(),
                   ),
                 ],
               ),
@@ -904,16 +905,16 @@ class _BookDetailState extends ConsumerState<BookDetail> {
                                     buildTagEditor(),
                                     buildEditButton(),
                                     const SizedBox(height: 5),
-                                    buildBookStatistics(),
-                                    ReadingRoundsCard(
+                                    if (ReaderFeatures.statistics) buildBookStatistics(),
+                                    if (ReaderFeatures.statistics) ReadingRoundsCard(
                                       book: _book,
                                       onRoundFinished: _handleRoundFinished,
                                     ),
-                                    BookReviewCard(
+                                    if (ReaderFeatures.annotations) BookReviewCard(
                                       bookId: _book.id,
                                       bookTitle: _book.title,
                                     ),
-                                    WereadBookCard(
+                                    if (ReaderFeatures.weread) WereadBookCard(
                                         book: _book,
                                         onAdopt: _adoptWereadMetadata),
                                   ],
@@ -937,16 +938,16 @@ class _BookDetailState extends ConsumerState<BookDetail> {
                               buildTagEditor(),
                               buildEditButton(),
                               const SizedBox(height: 5),
-                              buildBookStatistics(),
-                              ReadingRoundsCard(
+                              if (ReaderFeatures.statistics) buildBookStatistics(),
+                              if (ReaderFeatures.statistics) ReadingRoundsCard(
                                 book: _book,
                                 onRoundFinished: _handleRoundFinished,
                               ),
-                              BookReviewCard(
+                              if (ReaderFeatures.annotations) BookReviewCard(
                                 bookId: _book.id,
                                 bookTitle: _book.title,
                               ),
-                              WereadBookCard(
+                              if (ReaderFeatures.weread) WereadBookCard(
                                   book: _book, onAdopt: _adoptWereadMetadata),
                               const SizedBox(height: 15),
                               buildMoreDetail(),

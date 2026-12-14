@@ -1,3 +1,4 @@
+import 'package:modu_reader/config/reader_features.dart';
 import 'package:modu_reader/utils/app_motion.dart';
 import 'package:modu_reader/config/shared_preference_provider.dart';
 import 'package:modu_reader/dao/book_note.dart';
@@ -394,6 +395,7 @@ class ExcerptMenuState extends State<ExcerptMenu> {
   }
 
   Future<void> _runAction(SelectionToolbarItem item) async {
+    if (!ReaderFeatures.allowsSelectionAction(item.action)) return;
     final popupContext = Navigator.of(context).context;
     final reader = readingPageKey.currentState;
     final text = widget.annoContent;
@@ -658,7 +660,7 @@ class ExcerptMenuState extends State<ExcerptMenu> {
                       child:
                           Container(decoration: widget.decoration, child: menu),
                     ),
-                    if (widget.allowAnnotations &&
+                    if (ReaderFeatures.annotations && widget.allowAnnotations &&
                         !widget.footnote &&
                         annotationItems.isNotEmpty) ...[
                       const SizedBox.square(dimension: 10),

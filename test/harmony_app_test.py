@@ -53,21 +53,21 @@ class AppCompatibilityTest(unittest.TestCase):
         for path, text in edits.items():
             self.assertNotIn('onReorderItem:', text)
             self.assertEqual(path.read_bytes(), originals[path])
-            before, after = PATCHES[str(path.relative_to(ROOT))]
-            self.assertEqual(text.replace(after, before), originals[path].decode())
+            before, after = PATCHES[path.relative_to(ROOT).as_posix()]
+            self.assertEqual(text.replace(after, before), originals[path].decode().replace('\r\n', '\n'))
 
     def test_all_current_reorder_callbacks_have_an_adapter(self):
         edits = plan(ROOT)
         for path in (ROOT / 'lib').rglob('*.dart'):
             if 'onReorderItem:' in path.read_text():
-                self.assertIn(str(path.relative_to(ROOT)), PATCHES)
+                self.assertIn(path.relative_to(ROOT).as_posix(), PATCHES)
                 self.assertNotIn('onReorderItem:', edits[path])
 
     def test_all_current_sheet_callbacks_have_an_adapter(self):
         edits = plan(ROOT)
         for path in (ROOT / 'lib').rglob('*.dart'):
             if 'scrollableBuilder:' in path.read_text():
-                self.assertIn(str(path.relative_to(ROOT)), PATCHES)
+                self.assertIn(path.relative_to(ROOT).as_posix(), PATCHES)
                 self.assertNotIn('scrollableBuilder:', edits[path])
 
     def test_changelog_sheet_retains_versions_and_one_time_dismissal(self):
@@ -94,7 +94,7 @@ class AppCompatibilityTest(unittest.TestCase):
                 install(root)
                 for relative, (before, after) in PATCHES.items():
                     self.assertEqual((root / relative).read_text(),
-                                     originals[relative].decode().replace(before, after))
+                                     originals[relative].decode().replace('\r\n', '\n').replace(before, after))
                 with self.assertRaises(ValueError):
                     install(root)
         for relative, data in originals.items():

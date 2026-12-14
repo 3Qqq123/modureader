@@ -1,3 +1,4 @@
+import 'package:modu_reader/config/reader_features.dart';
 import 'dart:convert';
 import 'package:modu_reader/service/plugins/plugin_host.dart';
 import 'package:modu_reader/service/plugins/plugin_contributions.dart';
@@ -25,7 +26,10 @@ class GlobalSettingsTransfer {
   static const maxBytes = 4 * 1024 * 1024;
   static const kind = 'modu-global-settings';
   static final scopes =
-      List<String>.unmodifiable(['all', ...settingsModuleKeys.keys]);
+      List<String>.unmodifiable([
+        'all',
+        ...settingsModuleKeys.keys.where(ReaderFeatures.allowsSettingsModule),
+      ]);
   static final Map<String, String> _types = {
     for (final key
         in '''quickMarkShowMenu clearLogWhenStart useOriginalCoverRatio hideStatusBar readerFullscreen
@@ -193,7 +197,8 @@ webdavInfo s3Info syncProtocol remoteLibraryConnection remoteLibraryViewOptions 
   }
 
   static bool _inScope(String key, String scope) =>
-      scope == 'all' || settingsModuleForKey(key) == scope;
+      ReaderFeatures.allowsSettingsModule(settingsModuleForKey(key)) &&
+      (scope == 'all' || settingsModuleForKey(key) == scope);
 
   /// Filter actual keys, not the untrusted envelope's descriptive scope.
   static Map<String, dynamic> selectScope(

@@ -1,3 +1,4 @@
+import 'package:modu_reader/config/reader_features.dart';
 import 'package:modu_reader/service/read_only_book_file.dart';
 import 'package:modu_reader/utils/get_path/get_temp_dir.dart';
 import 'package:modu_reader/service/book_source_actions.dart';
@@ -337,7 +338,8 @@ class BookBottomSheet extends ConsumerWidget {
         PrivateLibrary.instance,
       ]),
       builder: (context, _) => FutureBuilder<bool>(
-        future: BookKnowledgeIndexService().hasIndex(book),
+        future: ReaderFeatures.knowledge
+            ? BookKnowledgeIndexService().hasIndex(book) : Future.value(false),
         builder: (context, snapshot) {
           final item = bookKnowledgeIndexQueue.itemFor(book.id);
           final active = item?.status.isActive ?? false;
@@ -520,7 +522,7 @@ class BookBottomSheet extends ConsumerWidget {
                         Localizations.localeOf(context).toLanguageTag())),
                   ),
                 ),
-              entry(
+              if (ReaderFeatures.knowledge) entry(
                   BookAction.vectorize,
                   active
                       ? Icons.hourglass_top_rounded
@@ -529,7 +531,7 @@ class BookBottomSheet extends ConsumerWidget {
                           : Icons.hub_outlined,
                   _vectorActionLabel(indexed, item, context),
                   enabled: !active),
-              entry(BookAction.vectorModel, Icons.tune,
+              if (ReaderFeatures.knowledge) entry(BookAction.vectorModel, Icons.tune,
                   ModuStrings.text(context, '向量化模型', 'Embedding model'),
                   enabled: !active,
                   subtitle: BookEmbeddingPreferences.labelFor(book)),

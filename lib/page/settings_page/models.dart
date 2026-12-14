@@ -1,3 +1,4 @@
+import 'package:modu_reader/config/reader_features.dart';
 import 'package:modu_reader/l10n/modu_strings.dart';
 import 'package:modu_reader/page/settings_page/ocr_model.dart';
 import 'package:modu_reader/page/settings_page/settings_page.dart';
@@ -16,6 +17,7 @@ class ModelSettings extends StatelessWidget {
           title: Text(ModuStrings.text(
               context, '离线本地模型设置', 'Offline local model settings')),
           tiles: [
+            if (ReaderFeatures.knowledge)
             SettingsTile.navigation(
               key: const ValueKey('model-settings-vector'),
               leading: const Icon(Icons.hub_outlined),

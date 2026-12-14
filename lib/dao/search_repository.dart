@@ -1,3 +1,4 @@
+import 'package:modu_reader/config/reader_features.dart';
 import 'package:modu_reader/dao/book.dart';
 import 'package:modu_reader/dao/book_note.dart';
 import 'package:modu_reader/models/book.dart';
@@ -26,7 +27,7 @@ class SearchRepository {
 
     final books =
         includeBooks ? await bookDao.searchBooks(query) : const <Book>[];
-    if (!includeNotes) {
+    if (!ReaderFeatures.annotations || !includeNotes) {
       return SearchResultData(
           books: books, noteGroups: const <SearchNoteGroup>[]);
     }

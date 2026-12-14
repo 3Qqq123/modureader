@@ -1,3 +1,4 @@
+import 'package:modu_reader/config/reader_features.dart';
 import 'package:modu_reader/widgets/settings/setting_help_title.dart';
 import 'dart:convert';
 import 'package:modu_reader/config/shared_preference_provider.dart';
@@ -15,6 +16,13 @@ enum ReaderTopAction {
   bookmark,
   copy,
   details;
+
+  bool get supported => switch (this) {
+        quickMark => ReaderFeatures.annotations,
+        ai => ReaderFeatures.ai,
+        translation || classical => ReaderFeatures.translation,
+        _ => true,
+      };
 
   String label(BuildContext context) => ModuStrings.text(
       context,
@@ -53,21 +61,26 @@ class ReaderTopActionsConfig {
       return ReaderTopActionsConfig(
           order: {
             for (final name in names)
-              ...ReaderTopAction.values.where((a) => a.name == name),
-            ...ReaderTopAction.values,
+              ...ReaderTopAction.values
+                  .where((a) => a.supported && a.name == name),
+            ...ReaderTopAction.values.where((a) => a.supported),
           }.toList(),
           hidden: ReaderTopAction.values
               .where((a) => hidden.contains(a.name))
               .toSet());
     } catch (_) {
       return ReaderTopActionsConfig(
-          order: ReaderTopAction.values.toList(), hidden: {});
+          order: ReaderTopAction.values.where((a) => a.supported).toList(),
+          hidden: {});
     }
   }
   final List<ReaderTopAction> order;
   final Set<ReaderTopAction> hidden;
   List<ReaderTopAction> visible(Iterable<ReaderTopAction> available) =>
-      order.where((a) => !hidden.contains(a) && available.contains(a)).toList();
+      order
+          .where((a) =>
+              a.supported && !hidden.contains(a) && available.contains(a))
+          .toList();
   String encode() => jsonEncode({
         'order': order.map((a) => a.name).toList(),
         'hidden': hidden.map((a) => a.name).toList()

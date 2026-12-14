@@ -1,3 +1,4 @@
+import 'package:modu_reader/config/reader_features.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -151,6 +152,9 @@ class PluginHostApi {
 
   /// Dispatches one method. Throws [PluginScriptFailure] with a stable code.
   Future<Object?> call(String method, Map<String, dynamic> args) async {
+    if (!ReaderFeatures.allowsPluginMethod(method)) {
+      throw const PluginScriptFailure('unavailable');
+    }
     switch (method) {
       case 'library.list':
         return _libraryList(args);

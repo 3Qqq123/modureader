@@ -1,3 +1,4 @@
+import 'package:modu_reader/config/reader_features.dart';
 import 'dart:ui';
 
 import 'package:modu_reader/config/shared_preference_provider.dart';
@@ -119,7 +120,7 @@ class _HomeNavigationShellState extends State<HomeNavigationShell> {
             _ => ModuStrings.text(context, '远程书库', 'Remote library'),
           },
         ),
-      if (prefs.bottomNavigatorShowStatistics)
+      if (ReaderFeatures.statistics && prefs.bottomNavigatorShowStatistics)
         HomeNavigationDestination(
           HomeNavigationDestination.statistics,
           Icons.history,
@@ -135,7 +136,7 @@ class _HomeNavigationShellState extends State<HomeNavigationShell> {
           Icons.auto_awesome,
           l10n.navBarAI,
         ),
-      if (prefs.bottomNavigatorShowNote)
+      if (ReaderFeatures.annotations && prefs.bottomNavigatorShowNote)
         HomeNavigationDestination(
           HomeNavigationDestination.notes,
           Icons.note,

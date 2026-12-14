@@ -1,3 +1,4 @@
+import 'package:modu_reader/config/reader_features.dart';
 import 'package:modu_reader/models/reading_info.dart';
 import 'package:modu_reader/widgets/settings/font_name_preview.dart';
 import 'package:modu_reader/service/installed_fonts.dart';
@@ -1062,6 +1063,7 @@ class EpubPlayerState extends ConsumerState<EpubPlayer> {
     bool force = false,
     bool classical = false,
   }) async {
+    if (!ReaderFeatures.translation) return;
     var keepSession = false;
     if (mode != TranslationModeEnum.off) {
       final translator = classical ? ClassicalTranslation.current() : null;
@@ -1603,6 +1605,7 @@ class EpubPlayerState extends ConsumerState<EpubPlayer> {
   }
 
   Future<void> addAnnotation(BookNote bookNote) async {
+    if (!ReaderFeatures.annotations) return;
     if (bookNote.cfi.startsWith(DocumentReflowAnchor.prefix)) {
       await readingPageKey.currentState?.reflowReader?.refreshNotes();
       return;
@@ -2090,6 +2093,7 @@ class EpubPlayerState extends ConsumerState<EpubPlayer> {
   }
 
   Future<void> renderAnnotations(InAppWebViewController controller) async {
+    if (!ReaderFeatures.annotations) return;
     List<BookNote> annotationList =
         await bookNoteDao.selectBookNotesByBookId(widget.book.id);
     await controller.callAsyncJavaScript(
@@ -2229,6 +2233,7 @@ class EpubPlayerState extends ConsumerState<EpubPlayer> {
   void detachNarration() => _narrationDetached = true;
 
   bool get _hasNarrationSession {
+    if (!ReaderFeatures.narration) return false;
     if (!mounted || _narrationDetached || supportsDocumentImages) return false;
     final handler = TtsHandler();
     return handler.tts.pageSource == null &&
@@ -2243,6 +2248,7 @@ class EpubPlayerState extends ConsumerState<EpubPlayer> {
 
   Future<bool> restoreNarration(NarrationPosition? saved,
       {bool replacePaused = false}) async {
+    if (!ReaderFeatures.narration) return false;
     if (supportsDocumentImages ||
         !mounted ||
         _narrationDetached ||
@@ -2278,6 +2284,7 @@ class EpubPlayerState extends ConsumerState<EpubPlayer> {
   }
 
   Future<void> recordNarrationState(TtsStateEnum state) async {
+    if (!ReaderFeatures.narration) return;
     // Reflow speech is session-local, not the original book's CFI cursor.
     if (supportsDocumentImages || TtsHandler().tts.pageSource != null) return;
     final current = _progress.current;
@@ -2678,6 +2685,7 @@ class EpubPlayerState extends ConsumerState<EpubPlayer> {
     controller.addJavaScriptHandler(
         handlerName: 'onTtsChapter',
         callback: (args) {
+          if (!ReaderFeatures.narration) return;
           if (!mounted || args.isEmpty || args.first is! Map) return;
           final title = (args.first as Map)['chapterTitle'];
           if (title is String) {
@@ -2687,6 +2695,7 @@ class EpubPlayerState extends ConsumerState<EpubPlayer> {
     controller.addJavaScriptHandler(
         handlerName: 'onTtsProgress',
         callback: (args) {
+          if (!ReaderFeatures.narration) return;
           if (supportsDocumentImages ||
               TtsHandler().tts.pageSource != null ||
               !mounted ||
@@ -2857,6 +2866,7 @@ class EpubPlayerState extends ConsumerState<EpubPlayer> {
         handlerName: 'onAnnotationClick',
         callback: (args) {
           if (_selectionClearLocked) return;
+          if (!ReaderFeatures.annotations) return;
           Map<String, dynamic> annotation = args[0];
           if (annotation['quickMark'] == true &&
               (!AnxPlatform.isMobile ||

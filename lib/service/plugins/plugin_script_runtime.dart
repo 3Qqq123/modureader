@@ -1,3 +1,4 @@
+import 'package:modu_reader/config/reader_features.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -534,6 +535,9 @@ class PluginScriptRuntime with WidgetsBindingObserver {
       PluginHostApi? hostApi,
       _ScriptJob job) async {
     _check(id, job);
+    if (!ReaderFeatures.allowsPluginMethod(method)) {
+      throw const PluginScriptFailure('unavailable');
+    }
     _bounded(args, maxInputBytes);
     if (++job.calls > 16 || job.callBusy) {
       throw const PluginScriptFailure('quota');

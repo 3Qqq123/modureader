@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:modu_reader/config/reader_features.dart';
 import 'dart:ui';
 import 'package:modu_reader/l10n/modu_strings.dart';
 
@@ -249,6 +250,7 @@ class SelectionToolbarConfig {
       enabled
           ? items
               .where((item) =>
+                  ReaderFeatures.allowsSelectionAction(item.action) &&
                   item.enabled &&
                   (!footnote || item.action != 'note') &&
                   (aiEnabled || !item.isAi))

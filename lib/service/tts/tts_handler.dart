@@ -1,3 +1,4 @@
+import 'package:modu_reader/config/reader_features.dart';
 import 'dart:async';
 import 'package:modu_reader/service/feedback/runtime_diagnostics.dart';
 
@@ -34,7 +35,7 @@ class TtsHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
         _activateSessionOverride = null,
         _deactivateSessionOverride = null,
         _stopReaderOverride = null {
-    _initAudioSession();
+    if (ReaderFeatures.narration) _initAudioSession();
   }
 
   @visibleForTesting
@@ -180,6 +181,9 @@ class TtsHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
   Future<void> init(
       Function getCurrentText, Function getNextText, Function getPrevText,
       {TtsPageSource? pageSource, bool prepareBackend = true}) async {
+    if (!ReaderFeatures.narration) {
+      throw UnsupportedError('Narration was removed from this build');
+    }
     if (!identical(tts.pageSource, pageSource)) {
       tts.pageSource?.clearHighlight();
     }
@@ -302,6 +306,9 @@ class TtsHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
 
   @override
   Future<void> play() async {
+    if (!ReaderFeatures.narration) {
+      throw UnsupportedError('Narration was removed from this build');
+    }
     _interruptionResume = null;
     _interruptionActive = false;
     await _play();
@@ -421,6 +428,7 @@ class TtsHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
 
   @override
   Future<void> pause() async {
+    if (!ReaderFeatures.narration) return;
     _interruptionResume = null;
     final command = ++_transportCommand;
     _resumeAfterInterruption = false;
@@ -461,6 +469,7 @@ class TtsHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
 
   @override
   Future<void> stop() async {
+    if (!ReaderFeatures.narration) return;
     tts.pageSource?.clearHighlight();
     RuntimeDiagnostics.record(RuntimeEvent.ttsStop);
     _restoredSession = false;
@@ -562,9 +571,11 @@ class TtsHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
     if (wasPlaying) await play();
   }
 
-  ValueNotifier<TtsStateEnum> get ttsStateNotifier => tts.ttsStateNotifier;
+  final _disabledState = ValueNotifier(TtsStateEnum.stopped);
+  ValueNotifier<TtsStateEnum> get ttsStateNotifier =>
+      ReaderFeatures.narration ? tts.ttsStateNotifier : _disabledState;
 
-  bool get isPlaying => tts.isPlaying;
+  bool get isPlaying => ReaderFeatures.narration && tts.isPlaying;
 
   set volume(double volume) {
     tts.volume = volume;

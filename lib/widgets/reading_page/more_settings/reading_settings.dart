@@ -1,3 +1,4 @@
+import 'package:modu_reader/config/reader_features.dart';
 import 'package:modu_reader/widgets/settings/setting_help_title.dart';
 import 'package:modu_reader/widgets/common/color_picker_sheet.dart';
 import 'package:modu_reader/models/text_color.dart';
@@ -903,9 +904,9 @@ class _ReadingMoreSettingsState extends State<ReadingMoreSettings> {
         child: Column(children: [
           manageFonts(),
           const Divider(height: 20),
-          dailyCheckIn(),
+          if (ReaderFeatures.statistics) dailyCheckIn(),
           const Divider(height: 20),
-          showLastReadingTime(),
+          if (ReaderFeatures.statistics) showLastReadingTime(),
           const Divider(height: 20),
           ReaderSettingAvailability(
             enabled: !widget.documentMode,
@@ -931,10 +932,10 @@ class _ReadingMoreSettingsState extends State<ReadingMoreSettings> {
         children: [
           ReaderMenuGroup(
               padding: const EdgeInsets.all(12), child: manageFonts()),
-          if (!_stylePrefs.usesBookReadingStyle)
+          if (ReaderFeatures.statistics && !_stylePrefs.usesBookReadingStyle)
             ReaderMenuGroup(
                 padding: const EdgeInsets.all(12), child: dailyCheckIn()),
-          ReaderMenuGroup(
+          if (ReaderFeatures.statistics) ReaderMenuGroup(
               padding: const EdgeInsets.all(12), child: showLastReadingTime()),
           ReaderSettingAvailability(
               enabled: !widget.documentMode,

@@ -76,7 +76,7 @@ class _ReaderShortcutsSettingsState extends State<ReaderShortcutsSettings> {
               title: Text(ModuStrings.text(context, "设置快捷键", "Set shortcuts")),
               description: Text(t("选择操作后按下要绑定的按键。",
                   "Select an action, then press a key to bind it."))),
-          for (final action in ReaderAction.values)
+          for (final action in ReaderAction.values.where((action) => action.supported))
             SettingsSection.content(
                 title: Text(t(action.zh, action.en)),
                 child: Wrap(spacing: 8, runSpacing: 4, children: [

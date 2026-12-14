@@ -1,5 +1,27 @@
 # Native HarmonyOS support — unsigned distribution
 
+## Personal reading build (2026-12-11)
+
+This branch targets personal use on HarmonyOS 7. It removes the user-facing AI,
+knowledge, translation, dictionary, narration, annotations, reading statistics
+and WeRead features. The startup no longer initializes audio services or local
+embedding adapters. Persisted preferences and plugin permissions cannot restore
+these capabilities. The plugin manager remains available for compatible library,
+text cleanup and article-capture plugins.
+
+Existing database schemas, stored records, some shared dependencies and legacy
+module sources remain for migration/sync compatibility. No user data is deleted.
+OCR, document reflow, bookmarks, reading progress, imports/exports, remote library
+and WebDAV/S3 synchronization remain in scope. The Harmony SDK profiles below
+are inherited build settings; the marketing OS version alone is not grounds to
+change their API levels. A signed HAP build and HarmonyOS 7 device verification
+are still required. The earlier dated notes below describe upstream work.
+
+Personal-build regression tests: `flutter test test/personal_reader_test.dart`.
+The local environment has no Flutter/Dart SDK, so those tests and HAP compilation
+have not been run here. The Harmony source adapter tests are Python based and
+can run locally with `python -m unittest discover -s test -p harmony_app_test.py`.
+
 Status on 2026-10-07: **included in the 1.2.2 release plan as an unsigned HAP, not device-verified**. Publication requires a successful same-source cloud build and package validation. An `ohos/`
 directory is not evidence of platform support. Android APKs, including APKs
 running on older Huawei devices, are not native HarmonyOS NEXT packages.

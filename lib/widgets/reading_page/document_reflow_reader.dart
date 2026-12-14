@@ -1,3 +1,4 @@
+import 'package:modu_reader/config/reader_features.dart';
 import 'package:modu_reader/widgets/settings/setting_help_title.dart';
 import 'package:modu_reader/service/reading/reflow_css.dart';
 import 'package:modu_reader/service/reading/text_filter.dart';
@@ -593,6 +594,7 @@ class DocumentReflowReaderState extends State<DocumentReflowReader> {
       TranslateServiceProvider? provider,
       required bool classical,
       _PageTranslation? resume}) async {
+    if (!ReaderFeatures.translation) return;
     if (mode == TranslationModeEnum.off ||
         mode == TranslationModeEnum.originalOnly) {
       stopTranslation();
@@ -1184,6 +1186,7 @@ class DocumentReflowReaderState extends State<DocumentReflowReader> {
   }
 
   TtsPageSource? get narrationSource {
+    if (!ReaderFeatures.narration) return null;
     if (_busy ||
         _translation.busy ||
         _page == null ||
@@ -1324,6 +1327,7 @@ class DocumentReflowReaderState extends State<DocumentReflowReader> {
   }
 
   Future<void> refreshNotes() async {
+    if (!ReaderFeatures.annotations) return;
     final version = _generation;
     final notes = await widget.loadNotes();
     if (!mounted || version != _generation) return;
@@ -1539,6 +1543,9 @@ class DocumentReflowReaderState extends State<DocumentReflowReader> {
   }
 
   Future<void> _action(String action) async {
+    if ((action == 'translate' && !ReaderFeatures.translation) ||
+        (action == 'query' && !ReaderFeatures.dictionary) ||
+        (action == 'ai' && !ReaderFeatures.ai)) return;
     stopAutoScroll();
     if (action == 'translate' && widget.onOpenTranslationSettings != null) {
       widget.onOpenTranslationSettings!();
@@ -1731,7 +1738,8 @@ class DocumentReflowReaderState extends State<DocumentReflowReader> {
           : await (widget.precache?.runForeground<DocumentReflowPage>(load) ??
               load());
       check();
-      final notes = await widget.loadNotes();
+      final notes = ReaderFeatures.annotations
+          ? await widget.loadNotes() : <BookNote>[];
       check();
       // Commit page and reader progress together only after successful loading.
       if (!followOriginal) {
@@ -2318,13 +2326,13 @@ class DocumentReflowReaderState extends State<DocumentReflowReader> {
               PopupMenuItem(
                   value: 'copy',
                   child: Text(t('复制选中内容 / 本页', 'Copy selection / page'))),
-              if (widget.onQuery != null) ...[
+              if (ReaderFeatures.dictionary && widget.onQuery != null) ...[
                 PopupMenuItem(
                     value: 'query', child: Text(t('综合查询', 'Look up'))),
                 PopupMenuItem(
                     value: 'translate', child: Text(t('翻译', 'Translate'))),
               ],
-              if (widget.onAiDraft != null)
+              if (ReaderFeatures.ai && widget.onAiDraft != null)
                 PopupMenuItem(value: 'ai', child: Text(t('AI 对话', 'AI chat'))),
               if (widget.onBookmark != null)
                 PopupMenuItem(

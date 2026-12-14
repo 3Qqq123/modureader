@@ -1,3 +1,4 @@
+import 'package:modu_reader/config/reader_features.dart';
 import 'dart:async';
 import 'dart:collection';
 import 'package:modu_reader/service/feedback/crash_journal.dart';
@@ -187,6 +188,7 @@ class BookKnowledgeIndexQueue extends ChangeNotifier {
 
   /// Returns false when this book is already queued or running.
   bool enqueue(Book book, {bool automatic = false}) {
+    if (!ReaderFeatures.knowledge) return false;
     if (!_accepting || (automatic && !acceptsAutomatic)) return false;
     final existing = _items[book.id];
     if (existing != null && existing.status.isActive) return false;

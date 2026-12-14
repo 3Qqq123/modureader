@@ -1,3 +1,4 @@
+import 'package:modu_reader/config/reader_features.dart';
 import 'package:modu_reader/widgets/settings/setting_help_title.dart';
 import 'package:modu_reader/utils/app_motion.dart';
 import 'package:modu_reader/l10n/modu_strings.dart';
@@ -288,7 +289,7 @@ class _SyncSettingState extends ConsumerState<SyncSetting> {
                 })
           ],
         ),
-        if (!Prefs().readingDataOnly)
+        if (ReaderFeatures.ai && !Prefs().readingDataOnly)
           SettingsSection(
             title: Text(
                 ModuStrings.text(context, '敏感数据同步', 'Sensitive data sync')),

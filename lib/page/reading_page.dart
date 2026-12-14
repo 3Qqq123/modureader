@@ -1,3 +1,4 @@
+import 'package:modu_reader/config/reader_features.dart';
 import 'package:modu_reader/widgets/reading_page/reader_menu_appearance.dart';
 import 'package:modu_reader/utils/app_motion.dart';
 import 'package:modu_reader/widgets/reading_page/reader_top_actions.dart';
@@ -211,6 +212,10 @@ class ReadingPageState extends ConsumerState<ReadingPage>
 
   ValueNotifier<TtsStateEnum>? _observedNarrationState;
   void _bindNarrationState() {
+    if (!ReaderFeatures.narration) {
+      _observedNarrationState ??= ValueNotifier(TtsStateEnum.stopped);
+      return;
+    }
     final notifier = TtsHandler().ttsStateNotifier;
     if (identical(_observedNarrationState, notifier)) return;
     _observedNarrationState?.removeListener(_updatePageKeys);
@@ -224,7 +229,8 @@ class ReadingPageState extends ConsumerState<ReadingPage>
   }
 
   Future<bool> _startReaderAutoScroll(double speed) async {
-    final state = TtsHandler().ttsStateNotifier.value;
+    final state = ReaderFeatures.narration
+        ? TtsHandler().ttsStateNotifier.value : TtsStateEnum.stopped;
     if (state == TtsStateEnum.playing || state == TtsStateEnum.continued) {
       await audioHandler.pause();
     }
@@ -394,7 +400,8 @@ class ReadingPageState extends ConsumerState<ReadingPage>
       final box = _reflowKey.currentContext?.findRenderObject();
       if (box is! RenderBox || !box.hasSize || box.size.isEmpty) return;
       final origin = box.localToGlobal(Offset.zero);
-      final source = anchor == null ? reflowReader?.narrationSource : null;
+      final source = ReaderFeatures.narration && anchor == null
+          ? reflowReader?.narrationSource : null;
       await showContextMenu(
           context,
           (rect.left - origin.dx) / box.size.width,
@@ -486,7 +493,7 @@ class ReadingPageState extends ConsumerState<ReadingPage>
           : null,
       wheelZoomAllowed: () => _canUsePageKeys,
       onNarrationInvalidated: (source) {
-        if (identical(TtsHandler().tts.pageSource, source)) {
+        if (ReaderFeatures.narration && identical(TtsHandler().tts.pageSource, source)) {
           unawaited(audioHandler.stop().catchError((Object error) {
             AnxLog.warning('Reflow TTS stop failed: ${error.runtimeType}');
           }));
@@ -749,6 +756,7 @@ class ReadingPageState extends ConsumerState<ReadingPage>
   }
 
   Future<void> _toggleQuickMark() async {
+    if (!ReaderFeatures.annotations) return;
     if (!AnxPlatform.isMobile || _changingQuickMark) return;
     setState(() => _changingQuickMark = true);
     final reflow =
@@ -822,7 +830,7 @@ class ReadingPageState extends ConsumerState<ReadingPage>
   bool get canUseReaderWheelZoom => _canUsePageKeys;
 
   bool get _canUseNarrationKeys =>
-      mounted &&
+      ReaderFeatures.narration && mounted &&
       (!isReflowReading || isReflowActive) &&
       !widget.book.isDeleted &&
       _readingRouteVisible &&
@@ -993,6 +1001,7 @@ class ReadingPageState extends ConsumerState<ReadingPage>
     _autoScrollVisibility.dispose();
     _ttsVisibility.dispose();
     _observedNarrationState?.removeListener(_updatePageKeys);
+    if (!ReaderFeatures.narration) _observedNarrationState?.dispose();
     unawaited(_documentRotation.close().catchError((Object error) {
       AnxLog.warning('Reader rotation restore failed: ${error.runtimeType}');
     }));
@@ -1195,7 +1204,8 @@ class ReadingPageState extends ConsumerState<ReadingPage>
       showOrHideAppBarAndBottomBar(true);
       return;
     }
-    final state = TtsHandler().ttsStateNotifier.value;
+    final state = ReaderFeatures.narration
+        ? TtsHandler().ttsStateNotifier.value : TtsStateEnum.stopped;
     if (state != TtsStateEnum.playing && state != TtsStateEnum.paused) return;
     _shortcutBusy = true;
     try {
@@ -1238,7 +1248,7 @@ class ReadingPageState extends ConsumerState<ReadingPage>
     final start = _sessionStart;
     _readTimeWatch.reset();
     _sessionStart = null;
-    if (start != null && seconds >= minimumSeconds) {
+    if (ReaderFeatures.statistics && start != null && seconds >= minimumSeconds) {
       await readingTimeDao.insertReadingSession(
         bookId: _book.id,
         readingTime: seconds,
@@ -1401,6 +1411,7 @@ class ReadingPageState extends ConsumerState<ReadingPage>
   }
 
   void noteHandler() {
+    if (!ReaderFeatures.annotations) return;
     setState(() {
       _currentPage = ReadingNotes(book: _book);
     });
@@ -1449,6 +1460,7 @@ class ReadingPageState extends ConsumerState<ReadingPage>
   }
 
   Future<void> ttsHandler() async {
+    if (!ReaderFeatures.narration) return;
     final source = isReflowActive ? reflowReader?.narrationSource : null;
     if (isReflowReading && source == null) return;
     setState(() {
@@ -1524,6 +1536,7 @@ class ReadingPageState extends ConsumerState<ReadingPage>
   }
 
   void translationHandler({bool classical = false}) {
+    if (!ReaderFeatures.translation) return;
     final reflow = isReflowActive ? reflowReader : null;
     setState(() {
       _currentPage = TranslationWidget(
@@ -1577,6 +1590,7 @@ class ReadingPageState extends ConsumerState<ReadingPage>
 
   Future<void> showSelectionTranslation(String content,
       {String? contextText}) async {
+    if (!ReaderFeatures.translation) return;
     showOrHideAppBarAndBottomBar(false);
     await showReaderPopup(context,
         dimContent: true,
@@ -1589,6 +1603,7 @@ class ReadingPageState extends ConsumerState<ReadingPage>
   }
 
   Future<void> showSelectionDictionary(String content) async {
+    if (!ReaderFeatures.dictionary) return;
     showOrHideAppBarAndBottomBar(false);
     await showReaderPopup(context,
         dimContent: true,
@@ -1599,6 +1614,7 @@ class ReadingPageState extends ConsumerState<ReadingPage>
 
   Future<void> showUnifiedQuery(String content,
       {String? contextText, Rect? selectionRect}) async {
+    if (!ReaderFeatures.dictionary) return;
     showOrHideAppBarAndBottomBar(false);
     try {
       await showReaderPopup(context,
@@ -1686,7 +1702,7 @@ class ReadingPageState extends ConsumerState<ReadingPage>
   }
 
   Future<void> onLoadEnd() async {
-    if (Prefs().autoSummaryPreviousContent) {
+    if (ReaderFeatures.ai && Prefs().autoSummaryPreviousContent) {
       final previousContent =
           await epubPlayerKey.currentState!.previousContent(2000);
       if (!mounted) return;
@@ -1832,7 +1848,7 @@ class ReadingPageState extends ConsumerState<ReadingPage>
         },
         reflowStore: DocumentReflowStore(bookKey),
         brightness: _documentBrightness(),
-        narrationBuilder: player.isPdfDocument
+        narrationBuilder: !ReaderFeatures.narration || player.isPdfDocument
             ? null
             : (text) =>
                 TtsWidget(epubPlayerKey: epubPlayerKey, extractedText: text),
@@ -1894,6 +1910,7 @@ class ReadingPageState extends ConsumerState<ReadingPage>
     bool newConversation = false,
     bool forcePopup = false,
   }) async {
+    if (!ReaderFeatures.ai) return;
     stopAutoScroll();
     _aiDraftScreen = draftScreen;
     List<AiQuickPromptChip> quickPrompts = _getAiQuickPromptChips();
@@ -2306,7 +2323,7 @@ class ReadingPageState extends ConsumerState<ReadingPage>
                                     ModuStrings.text(context, '目录', 'Contents'),
                                 onPressed: tocHandler,
                               ),
-                              IconButton(
+                              if (ReaderFeatures.annotations) IconButton(
                                 icon: const Icon(EvaIcons.edit),
                                 tooltip:
                                     ModuStrings.text(context, '笔记', 'Notes'),
@@ -2352,7 +2369,7 @@ class ReadingPageState extends ConsumerState<ReadingPage>
                                   });
                                 },
                               ),
-                              if (!documentMenu)
+                              if (ReaderFeatures.narration && !documentMenu)
                                 IconButton(
                                   tooltip: L10n.of(context).settingsNarrate,
                                   icon: const Icon(EvaIcons.headphones),
@@ -2503,7 +2520,7 @@ class ReadingPageState extends ConsumerState<ReadingPage>
                                               _reflowQuickMarkEnabled &&
                                               isReflowActive)
                                             _quickMarkExitToolbar(),
-                                          if (bottomBarOffstage &&
+                                          if (ReaderFeatures.narration && bottomBarOffstage &&
                                               _aiChat == null)
                                             Positioned.fill(
                                                 child: TtsQuickToolbar(
@@ -2639,7 +2656,7 @@ class ReadingPageState extends ConsumerState<ReadingPage>
                     Positioned.fill(child: _autoScrollToolbar()),
                   // Paint controls above the book without changing WebView
                   // dimensions, pagination or reader margins.
-                  if (!documentMenu &&
+                  if (ReaderFeatures.narration && !documentMenu &&
                       !isReflowReading &&
                       bottomBarOffstage &&
                       _aiChat == null)

@@ -1,3 +1,4 @@
+import 'package:modu_reader/config/reader_features.dart';
 import 'package:modu_reader/utils/app_motion.dart';
 import 'package:modu_reader/l10n/modu_strings.dart';
 import 'package:modu_reader/config/shared_preference_provider.dart';
@@ -129,8 +130,8 @@ class _SubMoreSettingsState extends State<SubMoreSettings> {
                 "subtitles": [
                   ModuStrings.text(
                       context,
-                      '按钮开关 · 排序 · 选词搜索 · 自定义字典 · AI 划词模板',
-                      'Actions · Order · Selection search · Dictionaries · AI templates')
+                      '按钮开关 · 排序 · 复制 · 分享 · 选词搜索',
+                      'Actions · Order · Copy · Share · Selection search')
                 ],
               },
               if (EnvVar.enableAIFeature)
@@ -151,10 +152,11 @@ class _SubMoreSettingsState extends State<SubMoreSettings> {
                 "icon": Icons.hub_outlined,
                 "sections": const ModelSettings(),
                 "subtitles": [
-                  ModuStrings.text(context, '向量模型 · OCR 模型 · 下载来源',
-                      'Vector models · OCR models · Download sources'),
+                  ModuStrings.text(context, 'OCR 模型 · 下载来源',
+                      'OCR models · Download sources'),
                 ],
               },
+              if (ReaderFeatures.narration)
               {
                 "title": L10n.of(context).settingsNarrate,
                 "icon": EvaIcons.headphones,
@@ -184,6 +186,7 @@ class _SubMoreSettingsState extends State<SubMoreSettings> {
                       context, '远程文件浏览与书籍下载', 'Browse and download books')
                 ],
               },
+              if (ReaderFeatures.translation)
               {
                 "title": L10n.of(context).settingsTranslate,
                 "icon": Icons.translate_outlined,

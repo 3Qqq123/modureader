@@ -1,3 +1,4 @@
+import 'package:modu_reader/config/reader_features.dart';
 import 'package:modu_reader/l10n/modu_strings.dart';
 import 'package:modu_reader/models/book.dart';
 import 'package:modu_reader/utils/app_motion.dart';
@@ -39,7 +40,7 @@ class BookSelectionActions extends ConsumerWidget {
         icon: const Icon(Icons.drive_file_move_outline),
         label: Text(ModuStrings.text(context, '移入文件夹', 'Move to folder')),
       ),
-      TextButton.icon(
+      if (ReaderFeatures.knowledge) TextButton.icon(
         onPressed: books.isEmpty
             ? null
             : () {

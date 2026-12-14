@@ -1,3 +1,4 @@
+import 'package:modu_reader/config/reader_features.dart';
 import 'package:modu_reader/providers/private_library.dart';
 import 'package:modu_reader/service/private_library.dart';
 import 'package:modu_reader/utils/app_motion.dart';
@@ -61,7 +62,7 @@ class BookshelfPageState extends ConsumerState<BookshelfPage>
   @override
   void initState() {
     super.initState();
-    unawaited(_recoverAutomaticVectorizationQueue());
+    if (ReaderFeatures.knowledge) unawaited(_recoverAutomaticVectorizationQueue());
   }
 
   Future<void> _recoverAutomaticVectorizationQueue() async {
@@ -469,7 +470,7 @@ class BookshelfPageState extends ConsumerState<BookshelfPage>
               onCompleted: exitSelectionMode,
             ),
           ),
-        const _KnowledgeQueueBanner(),
+        if (ReaderFeatures.knowledge) const _KnowledgeQueueBanner(),
         Expanded(
           child: DropTarget(
             onDragDone: (detail) async {
@@ -547,7 +548,7 @@ class BookshelfPageState extends ConsumerState<BookshelfPage>
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            L10n.of(context).searchBooksOrNotes,
+                            ModuStrings.text(context, '搜索书籍', 'Search books'),
                             style: Theme.of(context)
                                 .textTheme
                                 .bodyMedium

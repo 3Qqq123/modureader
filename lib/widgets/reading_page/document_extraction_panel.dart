@@ -1,4 +1,5 @@
 import 'package:modu_reader/widgets/settings/setting_help_title.dart';
+import 'package:modu_reader/config/reader_features.dart';
 import 'package:modu_reader/utils/app_motion.dart';
 import 'reader_menu_group.dart';
 import 'dart:convert';
@@ -418,7 +419,7 @@ class _DocumentExtractionPanelState extends State<DocumentExtractionPanel> {
                   : saved.extractionDraft);
         });
       }
-      if (toAi && _complete && _draft.trim().isNotEmpty) {
+      if (ReaderFeatures.ai && toAi && _complete && _draft.trim().isNotEmpty) {
         Navigator.of(context).pop(_draft);
       } else {
         setState(() => _reflow = true);
@@ -479,7 +480,7 @@ class _DocumentExtractionPanelState extends State<DocumentExtractionPanel> {
   Widget build(BuildContext context) => DocumentReaderSurface(
         key: _surfaceKey,
         inlineTools: true,
-        narration: _reflow &&
+        narration: ReaderFeatures.narration && _reflow &&
                 _result?.trim().isNotEmpty == true &&
                 widget.narrationBuilder != null
             ? Builder(builder: (_) {
@@ -620,8 +621,8 @@ class _DocumentExtractionPanelState extends State<DocumentExtractionPanel> {
                 Text(t('正在提取第 ${_activePage! + 1} 页',
                     'Extracting page ${_activePage! + 1}')),
               if (_reflow) ...[
-                Text(t('核对文字后，可填入 AI 输入框。',
-                    'Review the text, then add it to the AI draft.')),
+                Text(t('核对识别结果后，继续阅读或复制文字。',
+                    'Review the recognition, then read or copy the text.')),
               ] else ...[
                 Wrap(spacing: 8, children: [
                   ChoiceChip(
@@ -725,7 +726,7 @@ class _DocumentExtractionPanelState extends State<DocumentExtractionPanel> {
                                 ? null
                                 : () => _startExtraction(toAi: false),
                             child: Text(t('预览提取结果', 'Preview extracted text'))),
-                      FilledButton.icon(
+                      if (ReaderFeatures.ai) FilledButton.icon(
                           onPressed: _preview == null ||
                                   (_complete && _draft.trim().isEmpty)
                               ? null
@@ -743,8 +744,8 @@ class _DocumentExtractionPanelState extends State<DocumentExtractionPanel> {
               SettingHelp(
                   title: Text(ModuStrings.text(context, '说明', 'Help')),
                   description: Text(
-                      t('填入后由你确认发送。OCR：PP-OCR / RapidOCR · Apache-2.0',
-                          'Review before sending. OCR: PP-OCR / RapidOCR · Apache-2.0'),
+                      t('OCR：PP-OCR / RapidOCR · Apache-2.0',
+                          'OCR: PP-OCR / RapidOCR · Apache-2.0'),
                       style: Theme.of(context).textTheme.bodySmall)),
             ])),
       );

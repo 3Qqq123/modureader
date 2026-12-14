@@ -1,3 +1,4 @@
+import 'package:modu_reader/config/reader_features.dart';
 import 'package:modu_reader/providers/private_library.dart';
 import 'package:modu_reader/service/private_library.dart';
 import 'package:modu_reader/utils/app_motion.dart';
@@ -147,7 +148,7 @@ class _BookItemState extends ConsumerState<BookItem> {
                             Row(
                               children: [
                                 Flexible(child: BookTypeBadges(book: book)),
-                                FutureBuilder<bool>(
+                                if (ReaderFeatures.knowledge) FutureBuilder<bool>(
                                   future: BookKnowledgeIndexService()
                                       .hasIndex(book),
                                   builder: (context, snapshot) {
@@ -221,7 +222,7 @@ class _BookItemState extends ConsumerState<BookItem> {
                                 bottom: 8,
                                 child: BookTypeBadges(book: book),
                               ),
-                              FutureBuilder<bool>(
+                              if (ReaderFeatures.knowledge) FutureBuilder<bool>(
                                 future:
                                     BookKnowledgeIndexService().hasIndex(book),
                                 builder: (context, snapshot) {

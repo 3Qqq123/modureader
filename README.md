@@ -6,7 +6,7 @@
   <a href="README.md">简体中文</a> · <a href="README_EN.md">English</a>
 </p>
 
-<p align="center">开源、跨平台的阅读器。整理书库，专注阅读，用标注、翻译、听书和 AI 读懂每一本书。</p>
+<p align="center">个人精简版阅读器。整理书库，专注本地阅读。</p>
 
 <p align="center">
   <a href="https://github.com/sobranie2406/modureader/releases/latest"><img src="https://img.shields.io/github/v/release/sobranie2406/modureader?style=flat-square&amp;color=356858" alt="Latest release"></a>
@@ -24,7 +24,7 @@
   <a href="https://github.com/sobranie2406/modureader/issues">问题反馈</a>
 </p>
 
-支持 Android、iOS、macOS、Windows、Linux 与原生鸿蒙。本地阅读无需 AI 账号，在线功能按需选用。
+本分支以 **HarmonyOS 7** 为个人使用目标。已精简 AI、知识库、翻译、词典、听书、高亮笔记、阅读统计与微信读书关联。尚未完成本分支的 HAP 编译与真机验证；下面的下载链接指向上游发行版。
 
 ![iPhone 与 Mac 单栏阅读及带进度条的阅读菜单](docs/images/showcase/v1.3.0/reading-zh.webp)
 
@@ -40,145 +40,18 @@ Linux 提供 Debian 13 的 x64 和 ARM64 `.deb`。从 1.3.12 起，Ubuntu 24.04�
 
 <a id="features"></a>
 
-## 功能一览
+## 个人版功能
 
-多格式书库、自由排版、扫描书重排、AI 阅读、翻译听书，以及跨设备同步。日常阅读需要的工具，都在书页身边。
+- 本地书库：导入、文件夹、排序、筛选、置顶及书籍资料编辑。
+- 阅读：多格式阅读、字体与排版、主题、自定义 CSS、目录、搜索和书签。
+- PDF 与扫描书：原页阅读、裁边、缩放、OCR 及文字重排。
+- 划词：复制、分享、选词搜索及兼容的插件动作。
+- 数据：WebDAV／S3 同步、远程书库、备份及导入导出。
+- 插件：保留管理、私密书库、文字整理、网页采集等基础能力；拒绝要求已移除功能的插件。
 
-<a id="scanned-books"></a>
+个人版功能边界在 `lib/config/reader_features.dart` 中固定，旧设置或插件不能重新启用已移除的能力。为保持书库迁移与同步兼容，数据库结构、原有用户记录及部分共用依赖和旧模块源码仍保留。本版未执行用户数据清理。
 
-### PDF 与扫描书
-
-保留原书版式，自动裁去多余留白。分格阅读、旋转缩放与图像增强，让扫描书在小屏幕上也能看清细节。
-
-![iPhone 与 Mac 展示同一份中文示例 PDF 原页](docs/images/showcase/v1.3.0/scanned-pdf-zh.webp)
-
-<a id="ocr"></a>
-
-### 离线文字识别
-
-把扫描页变成可排版、可选词的文字，继续翻译、标注、记笔记。轻量 OCR 模型在设备上运行，下载后即可离线使用。
-
-![iPhone 与 Mac 展示同一份中文示例 PDF 的重排文字](docs/images/showcase/v1.3.0/ocr-zh.webp)
-
-<a id="reflow-compare"></a>
-
-### 原页与文字对照
-
-原版书页和重排文字同屏阅读，兼顾版式与清晰度。手机上下对照，横屏左右对照，查阅原文更方便。
-
-![iPhone 竖屏上下对照，Mac 横屏左右对照](docs/images/showcase/v1.3.0/reflow-compare-zh.webp)
-
-<a id="weread"></a>
-
-### 微信读书资料
-
-为本地书籍关联封面、简介、出版信息和评分。看看读者书评与热门划线，为阅读多添一个视角。
-
-![iPhone 与 Mac 展示同一本书的微信读书公开资料：封面、简介、出版信息和推荐值](docs/images/showcase/v1.3.0/weread-zh.webp)
-
-<a id="library"></a>
-
-### 书库管理
-
-支持 EPUB、PDF、MOBI、AZW3、FB2、TXT、Markdown 和文字 UMD。用文件夹、筛选、排序与置顶整理书库，批量导入或从 WebDAV 远程书库下载，也能迁移 ANX Reader 备份。
-
-![中文经典书架：格式标签与已索引、向量化和排队状态](docs/images/showcase/v1.3.0/bookshelf-zh.webp)
-
-<a id="reading"></a>
-
-### 自由排版
-
-字体、粗细、间距、页边距，都能调成喜欢的样子。支持翻页与滚动、浅色与深色主题，以及 OLED、墨水屏模式。
-
-![iPhone 与 Mac 阅读页中的实际样式菜单](docs/images/showcase/v1.3.0/styles-zh.webp)
-
-#### 竖排阅读
-
-切换竖排，搭配边框与栏线，找回传统书页的阅读节奏。
-
-![iPhone 与 Mac 竖排阅读同一章原创示例书，完整显示页角与栏线](docs/images/showcase/v1.3.0/vertical-zh.webp)
-
-<a id="css"></a>
-
-### 自定义阅读样式
-
-从预设和图形调节开始，也可以用 CSS 精细调整。对白配色、关键词高亮、多套样式切换，让不同的书有自己的样子。
-
-![iPhone 与 Mac 展示相同 CSS 方案的阅读效果](docs/images/showcase/v1.3.0/css-zh.webp)
-
-<a id="paragraph-translation"></a>
-
-### 逐段翻译
-
-语种翻译与文言文／现代汉语互译分别设置，翻译可见段落，逐段呈现，可随时停止。选择仅译文或原文对照，并单独调整译文字体、字号、粗体与斜体，不改变原文排版。
-
-![手机展示文言文与白话文对照，Mac 展示中文与英文逐段对照；译文采用不同字体与斜体](docs/images/showcase/v1.3.0/paragraph-translation-zh.webp)
-
-<a id="listening"></a>
-
-### 听书
-
-支持系统朗读、Edge TTS、小米 MiMo、OpenAI 兼容服务和 DashScope。语速支持 0.1～4.0 倍、每次 0.1，可直接输入；安卓 MiMo 支持本地音调调整。选择音色，搭配支持的声音风格描述，让故事用喜欢的声音继续；普通文字书支持跨章续读和朗读高亮。
-
-![iPhone 与 Mac 朗读同一段文字，展示高亮与完整播放栏](docs/images/showcase/v1.3.0/listening-zh.webp)
-
-<a id="ai"></a>
-
-### AI 阅读
-
-解释选文、总结章节、梳理论证、追踪人物，或生成思维导图。接入自己的 AI 服务，自定义阅读技能，围绕书中内容继续追问。
-
-![iPhone 与 Mac AI 对话弹窗中的示例章节总结](docs/images/showcase/v1.3.0/skills-zh.webp)
-
-<a id="selection"></a>
-
-### 划词工具
-
-选中文字，就能复制、标注、翻译、查询或交给 AI。工具按钮自由排序，常用命令随手可用。
-
-![iPhone 与 Mac 选中同一段文字并显示实际划词工具栏](docs/images/showcase/v1.3.0/selection-zh.webp)
-
-<a id="unified-query"></a>
-
-### 综合查询
-
-在「综合」页查看字典释义、选词翻译和 AI 知识，不用离开书页。支持导入 MDX、StarDict 词典离线查词，翻译与 AI 来源按需配置。
-
-![iPhone 与 Mac 查询同一内容，综合页展示字典、翻译与 AI 知识卡片](docs/images/showcase/v1.3.0/unified-query-zh.webp)
-
-<a id="notes"></a>
-
-### 高亮与笔记
-
-标记喜欢的句子，写下当时的想法。按书籍和章节回顾笔记，导出 Markdown、TXT 或 CSV，也能从笔记链接回到原文。
-
-![iPhone 与 Mac 笔记面板：根据示例书正文生成的摘录与批注](docs/images/showcase/v1.3.0/notes-zh.webp)
-
-<a id="statistics"></a>
-
-### 阅读记录
-
-用时长趋势、热力图和打卡目标记录阅读习惯。查看最近阅读、单本书进度与多轮阅读记录，看见日积月累的收获。
-
-![iPhone 与 Mac 历史界面：使用书架经典书籍和模拟阅读记录](docs/images/showcase/v1.3.0/statistics-zh.webp)
-
-<a id="data"></a>
-
-### 跨设备同步
-
-通过自己的 WebDAV 或 S3 兼容存储，同步书籍、笔记、书签和阅读位置。换一台设备，接着读，也能接着听。
-
-![iPhone 与 Mac 的同步设置，不包含私人服务器地址或账号](docs/images/showcase/v1.3.0/sync-zh.webp)
-
-<a id="backup"></a>
-
-### 备份与迁移
-
-用书库备份保存书籍和阅读记录，用设置备份带走排版、CSS、AI 技能与常用工具。换机时，把书和习惯一起带走。
-
-![iPhone 与 Mac 全局设置备份入口，凭据导出关闭](docs/images/showcase/v1.3.0/backup-zh.webp)
-
-![新版设置界面与主题布局](docs/images/showcase/v1.3.0/settings-zh.webp)
+仓库中的插件示例包含阅读统计卡、批注整理、AI 批注助手、生词本与章节速览；它们依赖已移除能力，不适用于个人版。示例不等于当前已审核上架的插件清单。
 
 ## 交流与反馈
 

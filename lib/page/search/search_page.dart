@@ -1,3 +1,4 @@
+import 'package:modu_reader/config/reader_features.dart';
 import 'package:modu_reader/utils/app_motion.dart';
 import 'package:modu_reader/l10n/generated/L10n.dart';
 import 'package:modu_reader/l10n/modu_strings.dart';
@@ -76,8 +77,10 @@ class _SearchPageState extends ConsumerState<SearchPage> {
     final asyncResult = ref.watch(searchResultProvider(widget.bookId));
     final scope = ref.watch(searchScopeProvider);
     // In-book search is always notes-only, so the shelf scope bar is hidden.
-    final showScopeBar = !widget.notesOnly && widget.bookId == null;
-    final hintText = _searchHint(context, scope, showScopeBar);
+    final showScopeBar = ReaderFeatures.annotations && !widget.notesOnly && widget.bookId == null;
+    final hintText = ReaderFeatures.annotations
+        ? _searchHint(context, scope, showScopeBar)
+        : ModuStrings.text(context, '搜索书籍', 'Search books');
 
     var appBar = AppBar(
       forceMaterialTransparency: true,

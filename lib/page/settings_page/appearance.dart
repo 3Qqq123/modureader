@@ -1,3 +1,4 @@
+import 'package:modu_reader/config/reader_features.dart';
 import 'package:modu_reader/utils/app_motion.dart';
 import 'package:modu_reader/enums/app_layout_mode.dart';
 import 'package:modu_reader/config/shared_preference_provider.dart';
@@ -325,7 +326,7 @@ class _AppearanceSettingState extends State<AppearanceSetting> {
                   });
                 },
               ),
-              SettingsTile.switchTile(
+              if (ReaderFeatures.knowledge) SettingsTile.switchTile(
                 title: Text(ModuStrings.text(
                     context, '显示已索引标签', 'Show indexed labels')),
                 description: Text(ModuStrings.text(
@@ -372,6 +373,7 @@ class _AppearanceSettingState extends State<AppearanceSetting> {
               //   },
               // ),
             ]),
+        if (ReaderFeatures.weread)
         SettingsSection(
           title: Text(ModuStrings.text(context, '书籍资料', 'Book information')),
           tiles: [
@@ -403,6 +405,7 @@ class _AppearanceSettingState extends State<AppearanceSetting> {
                 });
               },
             ),
+            if (ReaderFeatures.statistics)
             SettingsTile.switchTile(
               title: Text(switch (localeKey) {
                 'zh-CN' => '历史',
@@ -426,6 +429,7 @@ class _AppearanceSettingState extends State<AppearanceSetting> {
                   });
                 },
               ),
+            if (ReaderFeatures.annotations)
             SettingsTile.switchTile(
               title: Text(L10n.of(context).navBarNotes),
               initialValue: Prefs().bottomNavigatorShowNote,

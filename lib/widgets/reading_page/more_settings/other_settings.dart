@@ -1,3 +1,4 @@
+import 'package:modu_reader/config/reader_features.dart';
 import 'package:modu_reader/widgets/reading_page/more_settings/auto_scroll_tile.dart';
 import 'package:modu_reader/widgets/settings/setting_help_title.dart';
 import 'package:modu_reader/utils/platform_utils.dart';
@@ -325,8 +326,8 @@ class _OtherSettingsState extends State<OtherSettings> {
             ebookOnly(swapPageTurnArea()),
             ebookOnly(showMenuOnHover()),
             autoAdjustReadingTheme(),
-            ebookOnly(autoTranslateSelection()),
-            ebookOnly(autoMarkSelection()),
+            if (ReaderFeatures.translation) ebookOnly(autoTranslateSelection()),
+            if (ReaderFeatures.annotations) ebookOnly(autoMarkSelection()),
           ]),
           group([
             LongPressSelectionTile(

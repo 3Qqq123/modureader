@@ -170,7 +170,7 @@ const Set<String> _prefsExportSkipKeys = {
 };
 
 class Prefs extends ChangeNotifier {
-  bool get wereadEnabled => prefs.getBool('wereadEnabled') ?? false;
+  bool get wereadEnabled => false;
   String get wereadApiKey => prefs.getString('wereadApiKey') ?? '';
 
   Future<void> saveWereadSettings({bool? enabled, String? apiKey}) async {
@@ -1479,7 +1479,7 @@ class Prefs extends ChangeNotifier {
   }
 
   bool get autoTranslateSelection {
-    return _styleValue<bool>('autoTranslateSelection') ?? false;
+    return false;
   }
 
   /// Keep the existing storage key for backups and saved preferences.
@@ -1498,7 +1498,7 @@ class Prefs extends ChangeNotifier {
   }
 
   bool get autoMarkSelection {
-    return _styleValue<bool>('autoMarkSelection') ?? false;
+    return false;
   }
 
   set fullTextTranslateService(TranslateService service) {
@@ -1955,7 +1955,7 @@ class Prefs extends ChangeNotifier {
     notifyListeners();
   }
 
-  bool get vectorModelEnabled => prefs.getBool('vectorModelEnabled') ?? true;
+  bool get vectorModelEnabled => false;
 
   set vectorModelEnabled(bool value) {
     prefs.setBool('vectorModelEnabled', value);
@@ -2179,7 +2179,7 @@ class Prefs extends ChangeNotifier {
   }
 
   bool get autoSummaryPreviousContent {
-    return prefs.getBool('autoSummaryPreviousContent') ?? false;
+    return false;
   }
 
   set autoAdjustReadingTheme(bool status) {
@@ -2730,7 +2730,7 @@ class Prefs extends ChangeNotifier {
   }
 
   bool get bottomNavigatorShowNote {
-    return prefs.getBool('bottomNavigatorShowNote') ?? true;
+    return false;
   }
 
   set bottomNavigatorShowStatistics(bool status) {
@@ -2739,11 +2739,11 @@ class Prefs extends ChangeNotifier {
   }
 
   bool get bottomNavigatorShowStatistics {
-    return prefs.getBool('bottomNavigatorShowStatistics') ?? true;
+    return false;
   }
 
   bool get bottomNavigatorShowAI {
-    return prefs.getBool('bottomNavigatorShowAI') ?? true;
+    return false;
   }
 
   set bottomNavigatorShowAI(bool status) {
@@ -2810,7 +2810,7 @@ class Prefs extends ChangeNotifier {
   }
 
   bool get syncAiSettingsToWebdav {
-    return prefs.getBool('syncAiSettingsToWebdav') ?? false;
+    return false;
   }
 
   set syncAiSettingsToWebdav(bool value) {
@@ -3122,8 +3122,7 @@ class Prefs extends ChangeNotifier {
   }
 
   TranslationModeEnum get translationMode {
-    return TranslationModeEnum.fromCode(
-        prefs.getString('translationMode') ?? 'off');
+    return TranslationModeEnum.off;
   }
 
   set translationMode(TranslationModeEnum mode) {
@@ -3445,7 +3444,7 @@ class Prefs extends ChangeNotifier {
   }
 
   TranslationModeEnum getBookTranslationMode(int bookId) {
-    return bookTranslationModes[bookId.toString()] ?? TranslationModeEnum.off;
+    return TranslationModeEnum.off;
   }
 
   void setBookTranslationMode(int bookId, TranslationModeEnum mode) {

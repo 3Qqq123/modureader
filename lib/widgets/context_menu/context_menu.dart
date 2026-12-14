@@ -1,3 +1,4 @@
+import 'package:modu_reader/config/reader_features.dart';
 import 'package:modu_reader/widgets/reading_page/reader_menu_appearance.dart';
 import 'dart:math' as math;
 
@@ -29,6 +30,8 @@ Future<void> showContextMenu(
     Future<void> Function()? onNarrate,
     Rect? readerViewport,
     List<int> annotationIds = const []}) async {
+  allowAnnotations = allowAnnotations && ReaderFeatures.annotations;
+  if (!ReaderFeatures.narration) onNarrate = null;
   final playerKey = epubPlayerKey.currentState;
   if (playerKey == null) return;
   final parentRoute = ModalRoute.of(context);

@@ -1,3 +1,4 @@
+import 'package:modu_reader/config/reader_features.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -32,6 +33,7 @@ class WereadMetadataSync {
   final File Function(Book) sourceFile;
 
   Future<void> sync(Iterable<Book> books) async {
+    if (!ReaderFeatures.weread) return;
     final previous = _pending;
     final done = Completer<void>();
     _pending = done.future;

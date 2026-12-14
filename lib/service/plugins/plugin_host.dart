@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:modu_reader/config/reader_features.dart';
 import 'dart:convert';
 import 'dart:io';
 
@@ -471,12 +472,14 @@ class PluginHost extends ChangeNotifier {
         development ? _developmentPermissionGrants : Prefs().pluginPermissions;
     return {
       for (final capability in PluginPermissions.requestedRuntime(manifest))
-        if (PluginPermissions.allows(store, id, capability)) capability,
+        if (ReaderFeatures.allowsPluginCapability(capability) &&
+            PluginPermissions.allows(store, id, capability)) capability,
     };
   }
 
   /// True when the plugin declares [capability] and it is runtime-tier.
   bool requestsPermission(String id, String capability) {
+    if (!ReaderFeatures.allowsPluginCapability(capability)) return false;
     if (!isRuntimePermission(capability)) return true;
     final manifest = manifestFor(id);
     if (manifest == null) return false;
@@ -489,6 +492,7 @@ class PluginHost extends ChangeNotifier {
   /// ones from the device grant map, so the check is the single place a new
   /// host API must consult.
   bool hasPermission(String id, String capability) {
+    if (!ReaderFeatures.allowsPluginCapability(capability)) return false;
     // Implicit by design: installing the package already granted it, and the
     // parser drops the token from the manifest, so answering from
     // [PluginManifest.capabilities] would deny a capability with no switch.
@@ -942,6 +946,15 @@ class PluginHost extends ChangeNotifier {
           resetDevelopmentPermissions: resetDevelopmentPermissions));
 
   void _ensureSupportedCapabilities(PluginManifest manifest) {
+    if (manifest.capabilities.any(
+            (capability) => !ReaderFeatures.allowsPluginCapability(capability)) ||
+        manifest.contributions.any((contribution) =>
+            contribution is AiSkillContribution ||
+            contribution is SelectionActionContribution ||
+            contribution is DictionarySourceContribution)) {
+      throw const PluginInstallError(PluginErrorCode.capabilityUnavailable,
+          'This plugin requires a feature removed from this reading build.');
+    }
     if (development &&
         (manifest.contributions.isEmpty ||
             manifest.contributions.any((c) =>

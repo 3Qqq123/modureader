@@ -15,9 +15,6 @@ import 'package:modu_reader/utils/app_version.dart';
 import 'package:modu_reader/service/app_brightness.dart';
 import 'package:modu_reader/utils/reader_route_observer.dart';
 import 'package:modu_reader/service/feedback/crash_journal.dart';
-import 'package:modu_reader/service/knowledge/bundled_model_defaults.dart';
-import 'package:modu_reader/service/knowledge/book_knowledge_index_queue.dart';
-import 'package:modu_reader/service/knowledge/onnx_embedding_provider.dart';
 import 'package:modu_reader/utils/webView/anx_headless_webview.dart';
 
 import 'package:modu_reader/config/app_identity.dart';
@@ -37,8 +34,6 @@ import 'package:modu_reader/page/migration_page.dart';
 import 'package:modu_reader/service/book_player/book_player_server.dart';
 import 'package:modu_reader/service/network/http_proxy_overrides.dart';
 import 'package:modu_reader/service/plugins/plugin_host.dart';
-import 'package:modu_reader/service/tts/tts_handler.dart';
-import 'package:modu_reader/service/tts/media_diagnostics.dart';
 import 'package:modu_reader/utils/get_path/macos_migration.dart';
 import 'package:modu_reader/utils/color_scheme.dart';
 import 'package:modu_reader/utils/error/common.dart';
@@ -61,7 +56,7 @@ import 'package:app_links/app_links.dart';
 import 'package:modu_reader/service/notes/reading_link.dart';
 
 final navigatorKey = GlobalKey<NavigatorState>();
-late AudioHandler audioHandler;
+AudioHandler audioHandler = BaseAudioHandler();
 final heroineController = HeroineController();
 
 /// Whether macOS data migration is needed (checked at startup)
@@ -172,10 +167,6 @@ Future<void> main(List<String> arguments) async {
     AppMotion.platformDisabled = Prefs().eInkMotionDisabled;
   });
   await AppBrightness.instance.initialize(Prefs().prefs);
-  await applyBundledModelDefaults(Prefs().prefs);
-  await LocalOnnxEmbeddingProvider.initializeOhos();
-  Prefs().addListener(applyVectorizationQueueSettings);
-  applyVectorizationQueueSettings();
   HttpOverrides.global = AnxHttpProxyOverrides();
 
   // Initialize desktop window with validated position
@@ -218,23 +209,6 @@ Future<void> _startConfiguredApp() async {
   }
 
   Server().start();
-
-  audioHandler = await AudioService.init(
-    builder: () => TtsHandler(),
-    config: const AudioServiceConfig(
-      androidNotificationChannelId: 'com.modu.reader.tts.channel.audio',
-      androidNotificationChannelName: 'Modu TTS',
-      androidNotificationOngoing: false,
-      androidNotificationIcon: 'drawable/ic_stat_read_aloud',
-      // Keep the media service resumable from the lock screen after a pause.
-      // Explicit stop/end-of-book still changes processingState to idle.
-      androidStopForegroundOnPause: false,
-    ),
-  );
-
-  if (MediaDiagnostics.enabled && AnxPlatform.isAndroid) {
-    unawaited(MediaDiagnostics.start(audioHandler));
-  }
 
   SmartDialog.config.custom = SmartConfigCustom(
     maskColor: Colors.black.withAlpha(35),

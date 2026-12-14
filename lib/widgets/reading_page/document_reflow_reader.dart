@@ -1545,7 +1545,9 @@ class DocumentReflowReaderState extends State<DocumentReflowReader> {
   Future<void> _action(String action) async {
     if ((action == 'translate' && !ReaderFeatures.translation) ||
         (action == 'query' && !ReaderFeatures.dictionary) ||
-        (action == 'ai' && !ReaderFeatures.ai)) return;
+        (action == 'ai' && !ReaderFeatures.ai)) {
+      return;
+    }
     stopAutoScroll();
     if (action == 'translate' && widget.onOpenTranslationSettings != null) {
       widget.onOpenTranslationSettings!();

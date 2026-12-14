@@ -354,10 +354,6 @@ class _MyAppState extends ConsumerState<MyApp>
       return;
     }
     try {
-      CrashJournal.readerStage('closing_jobs');
-      await bookKnowledgeIndexQueue
-          .pauseAndCancelAll()
-          .timeout(const Duration(seconds: 20));
       CrashJournal.readerStage('closing_readers');
       await AnxHeadlessWebView.disposeAll()
           .timeout(const Duration(seconds: 20));
@@ -366,7 +362,6 @@ class _MyAppState extends ConsumerState<MyApp>
       CrashJournal.readerStage('close_failed');
       CrashJournal.recordError(error, stack);
       _closingWindow = false;
-      bookKnowledgeIndexQueue.resumeAccepting();
       AnxHeadlessWebView.resumeAccepting();
       SmartDialog.showToast('后台任务尚未安全停止，请稍后重试关闭窗口。');
       return;

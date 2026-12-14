@@ -41,7 +41,9 @@ jobs:
           flutter gen-l10n
           dart run build_runner build --delete-conflicting-outputs
       - name: Analyze and test the personal reader
+        shell: bash
         run: |
+          set -euo pipefail
           mkdir -p build/personal-reader-checks
           flutter analyze --no-fatal-infos --no-fatal-warnings 2>&1 | tee build/personal-reader-checks/analyze.log
           flutter test test/personal_reader_test.dart --reporter expanded 2>&1 | tee build/personal-reader-checks/tests.log

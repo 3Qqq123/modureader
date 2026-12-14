@@ -18,9 +18,15 @@ change their API levels. A signed HAP build and HarmonyOS 7 device verification
 are still required. The earlier dated notes below describe upstream work.
 
 Personal-build regression tests: `flutter test test/personal_reader_test.dart`.
-The local environment has no Flutter/Dart SDK, so those tests and HAP compilation
-have not been run here. The Harmony source adapter tests are Python based and
-can run locally with `python -m unittest discover -s test -p harmony_app_test.py`.
+Cloud validation on 2026-12-14: the [Harmony dependency audit](https://github.com/3Qqq123/modureader/actions/runs/49225930540)
+passed. The [personal reader check](https://github.com/3Qqq123/modureader/actions/runs/49227222088)
+analyzed commit `e3412ecd` without errors (three existing non-fatal notices) and
+passed all four regression tests. The test step propagates failures through its
+log pipelines. HAP compilation, signing and device acceptance remain pending;
+the Linux tools download URL, official checksum and owner license acceptance
+are not configured yet. The local environment has no Flutter/Dart SDK.
+The Python source-adapter checks also pass locally:
+`python -m unittest discover -s test -p harmony_app_test.py`.
 
 Status on 2026-10-07: **included in the 1.2.2 release plan as an unsigned HAP, not device-verified**. Publication requires a successful same-source cloud build and package validation. An `ohos/`
 directory is not evidence of platform support. Android APKs, including APKs

@@ -5,6 +5,11 @@ on:
   pull_request: {}
   workflow_dispatch:
     inputs:
+      personal_reader_only:
+        description: Run the personal reader analysis and regression tests only
+        required: false
+        default: false
+        type: boolean
       pr_number:
         description: Pull request number to test
         required: false
@@ -18,7 +23,37 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  personal-reader:
+    if: ${{ inputs.personal_reader_only == true }}
+    name: Personal reader checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.47.2'
+          cache: true
+      - name: Resolve dependencies and generate Dart sources
+        run: |
+          flutter pub get
+          flutter gen-l10n
+          dart run build_runner build --delete-conflicting-outputs
+      - name: Analyze and test the personal reader
+        run: |
+          mkdir -p build/personal-reader-checks
+          flutter analyze --no-fatal-infos --no-fatal-warnings 2>&1 | tee build/personal-reader-checks/analyze.log
+          flutter test test/personal_reader_test.dart --reporter expanded 2>&1 | tee build/personal-reader-checks/tests.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: personal-reader-checks-${{ github.run_id }}
+          path: build/personal-reader-checks/*.log
+          if-no-files-found: ignore
+
   test:
+    if: ${{ inputs.personal_reader_only != true }}
     name: Flutter Test
     runs-on: ubuntu-latest
 
@@ -97,6 +132,7 @@ jobs:
           MODU_READER_NODE_MODULES="$RUNNER_TEMP/modu-js-tests" MODU_JSDOM_ROOT="$RUNNER_TEMP/modu-js-tests" node --test test/reader_bootstrap.test.cjs test/reader_*.test.mjs test/vertical_*.test.mjs test/android_tts*.test.mjs test/android_reader_selection.test.mjs test/android_build_command.test.mjs test/pdf_reading_renderer.test.mjs test/pdf_scroll.test.mjs
 
   qq-community:
+    if: ${{ inputs.personal_reader_only != true }}
     name: QQ Community
     runs-on: ubuntu-24.04
     timeout-minutes: 5
